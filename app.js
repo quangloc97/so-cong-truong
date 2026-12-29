@@ -11,7 +11,7 @@ const render=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)};
 const typing=a=>a&&a.matches?.('input:not([type=checkbox]):not([type=range]),textarea,select');
 function draw(){const a=document.activeElement,m=$('#main');if(m.contains(a)&&typing(a)){dirty=true;return}dirty=false;
  const p=P(),nc=p&&S.view!=='thong-nhat'?conflicts().length:0;document.body.classList.toggle('no',!p);
- $('#pname').textContent=p?.name||'Sổ công trường';$('#top b').textContent=NAV.find(n=>n[0]===S.view)?.[2]||'Báo cáo ngày';
+ $('#pname').textContent=p?.name||'Sổ công trường';$('#top b').textContent=p?.name||'Sổ công trường';
  $('#nav').innerHTML=NAV.map(([v,i,n])=>`<button data-a="go" data-v="${v}" ${S.view===v||v==='nhat-ky'&&S.view==='bao-cao'?'aria-current="page"':''}>${ic(i)}<span>${n}</span>${v==='thong-nhat'&&nc?`<em>${nc}</em>`:''}</button>`).join('');
  $$('#tabs [data-v]').forEach(b=>b.dataset.v===S.view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  const sc=$('.gt',m),pos=sc&&[sc.scrollLeft,sc.scrollTop],fk=a?.dataset?.a==='ck'&&m.contains(a)?[a.dataset.d,a.dataset.k,a.dataset.s].join('|'):null;

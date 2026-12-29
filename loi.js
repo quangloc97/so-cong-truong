@@ -154,7 +154,7 @@ async function shift(t,s,d){const before=[],mv=(x,o)=>{before.push({...x});Objec
 const saveT=t=>{const{id:i,...d}=t;return put('tasks',i,d)};
 const sortT=()=>S.tasks.sort((a,b)=>a.s.localeCompare(b.s)||(a.o||0)-(b.o||0));
 /* ==== BÁO CÁO: một danh sách khối, dựng ra màn hình, PDF và Word ==== */
-const DF=[['wx','Thời tiết','Nắng, 33°C, chiều mưa nhỏ'],['people','Nhân công','Mỗi dòng một tổ đội, ví dụ: Thợ thép 6'],['equip','Thiết bị','Máy trộn, máy cắt'],['present','Người có mặt','Chỉ huy trưởng, giám sát'],['incident','Sự cố, tai nạn, cách xử lý','Không có'],['contractor','Kiến nghị của nhà thầu',''],['opinion','Ý kiến của giám sát, thiết kế',''],['plan','Kế hoạch ngày mai','Để trống thì lấy theo tiến độ']];
+const DF=[['wx','Thời tiết','Nắng, 33°C, chiều mưa nhỏ'],['people','Nhân công','Thợ thép 6, phụ hồ 2'],['equip','Thiết bị','Máy trộn, máy cắt'],['present','Người có mặt','Chỉ huy trưởng, giám sát'],['incident','Sự cố, tai nạn, cách xử lý','Không có'],['contractor','Kiến nghị của nhà thầu',''],['opinion','Ý kiến của giám sát, thiết kế',''],['plan','Kế hoạch ngày mai','Để trống thì lấy theo tiến độ']];
 function blocks(D){const p=P(),y=S.days[D]||{},b=[],A=active(D),N=S.notes.filter(n=>n.at.startsWith(D)).sort((a,c)=>a.at.localeCompare(c.at));
  b.push({kv:[['Công trình',p.name],['Địa chỉ',p.addr],['Chủ đầu tư',p.own],['Nhà thầu',p.con],['Thiết kế',p.des],['Giám sát',p.sup],['Người lập',p.by],['Ngày thi công thứ',D>=p.start?diff(p.start,D)+1:'']].filter(x=>x[1])});
  b.push({h:'Điều kiện thi công'},{kv:DF.slice(0,4).map(([k,l])=>[l,y[k]||'Chưa ghi'])});

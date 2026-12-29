@@ -1,4 +1,4 @@
-# Sổ công trường 2.0
+# Sổ công trường 2.1
 
 Ứng dụng web giám sát công trình cho kiến trúc sư: chụp ảnh và ghi chú, checklist kỹ thuật theo hạng mục (cách kiểm, mức cho phép, tiêu chuẩn), việc theo ngày, tiến độ, nhật ký, báo cáo ngày, sổ quyết định. Chạy được khi không có mạng. Dữ liệu và ảnh chỉ lưu trong máy của người dùng.
 

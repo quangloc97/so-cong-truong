@@ -4,7 +4,7 @@
    bm: QL quản lý · KT kiến trúc · KC kết cấu · DI điện · NU nước · DH điều hoà, thông gió · CC phòng cháy · CQ cảnh quan
    pre: trước khi làm · dur: mỗi ngày đang làm · acc: nghiệm thu · next: chuẩn bị sớm · pic: ảnh cần chụp */
 const BM={QL:'Quản lý',KT:'Kiến trúc',KC:'Kết cấu',DI:'Điện',NU:'Cấp thoát nước',DH:'Điều hoà, thông gió',CC:'Phòng cháy',CQ:'Cảnh quan'};
-const LIB=[
+const LIB0=[
 {id:'phap-ly',n:'Pháp lý và giấy phép',bm:'QL',g:'Chuẩn bị',src:['nd207'],
  next:['Rà danh mục hồ sơ xin phép với cơ quan cấp phép địa phương'],
  pre:['Giấy tờ đất, ranh giới và lộ giới khớp bản vẽ xin phép'],
@@ -251,26 +251,3 @@ tcvn5718:['TCVN 5718:1993, chống thấm mái và sàn (mới đọc phần gi�
 tcvn10701:['TCVN 10701:2016, tấm thạch cao (mới đọc phần giới thiệu)','https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-10701-2016-Tam-thach-cao-Yeu-cau-lap-dat-hoan-thien-919675.aspx',1],
 tcvn9398:['TCVN 9398:2012, trắc địa công trình (chưa đọc)'],tcvn9394:['TCVN 9394:2012, đóng và ép cọc (chưa đọc)'],tcvn4447:['TCVN 4447:2012, công tác đất (chưa đọc)'],
 tcvn170:['TCVN 170:2007, kết cấu thép (chưa đọc)'],tcvn9206:['TCVN 9206:2012, thiết bị điện trong nhà (chưa đọc)'],tcvn9366:['TCVN 9366:2012, cửa (chưa đọc)'],tcvn9404:['TCVN 9404:2012, sơn xây dựng (chưa đọc)']};
-/* Mẫu tiến độ: khoá, công tác, tên, ngày bắt đầu tính từ 0, số ngày, công tác đứng trước, khu vực */
-const TPL={
-nhapho:{n:'Nhà phố 3 tầng, xây mới',t:[
-['a1','phap-ly','Pháp lý, giấy phép',0,10],['a2','hop-dong','Chọn thầu, hợp đồng',0,10],['a3','khoi-cong','Họp triển khai, duyệt biện pháp',10,4,'a1,a2'],
-['b1','mat-bang','Mặt bằng, công trình tạm',14,4,'a3'],['b2','dinh-vi','Định vị trục, cốt',18,2,'b1'],['b3','coc','Ép cọc',20,6,'b2'],['b4','dao-dat','Đào móng',26,5,'b3'],
-['b5','mong','Cốp pha, thép móng',31,8,'b4'],['b6','be-tong','Đổ bê tông móng',39,1,'b5'],['b7','ngam-nuoc','Bể tự hoại, ống ngầm',40,7,'b6'],['b8','nen','Lấp đất, nền trệt',47,5,'b7','Tầng 1'],
-['c1','cop-pha','Cốp pha sàn tầng 2',52,6,'b8','Tầng 2'],['c2','cot-thep','Cốt thép sàn tầng 2',58,4,'c1','Tầng 2'],['c3','be-tong','Đổ bê tông sàn tầng 2',62,1,'c2','Tầng 2'],['c4','thao-cop-pha','Tháo cốp pha sàn tầng 2',77,2,'c3','Tầng 2'],
-['d1','cop-pha','Cốp pha sàn tầng 3',65,6,'c3','Tầng 3'],['d2','cot-thep','Cốt thép sàn tầng 3',71,4,'d1','Tầng 3'],['d3','be-tong','Đổ bê tông sàn tầng 3',75,1,'d2','Tầng 3'],['d4','thao-cop-pha','Tháo cốp pha sàn tầng 3',90,2,'d3','Tầng 3'],
-['e1','cop-pha','Cốp pha sàn mái',78,6,'d3','Mái'],['e2','cot-thep','Cốt thép sàn mái',84,4,'e1','Mái'],['e3','be-tong','Đổ bê tông sàn mái',88,1,'e2','Mái'],['e4','thao-cop-pha','Tháo cốp pha sàn mái',103,2,'e3','Mái'],
-['f1','xay','Xây tường tầng 1, 2',92,13,'c4,d4','Tầng 1'],['f2','xay','Xây tường tầng 3',105,8,'e4,f1','Tầng 3'],
-['g1','dien-am','Ống điện âm tường',113,8,'f2'],['g2','nuoc-cap','Ống cấp nước, thử áp',113,7,'f2'],['g3','nuoc-thoat','Ống thoát, thông hơi',113,7,'f2'],['g4','dhkk','Ống đồng, nước ngưng',115,6,'f2'],
-['h1','trat','Trát trong và ngoài',121,16,'g1,g2,g3,g4'],['h2','chong-tham','Chống thấm khu ướt, mái',137,8,'h1'],['h3','can-nen','Cán nền, tạo dốc',145,6,'h2'],
-['i1','op-lat','Ốp lát',151,14,'h3'],['i2','tran','Trần thạch cao',151,10,'h1'],['i3','dien-day','Kéo dây, tủ điện',151,10,'h1'],['i4','cua','Lắp cửa',155,8,'h1'],
-['j1','da','Đá bếp, đá thang',165,5,'i1'],['j2','lan-can','Lan can, cầu thang',165,7,'i1'],['j3','go','Tủ bếp, đồ gỗ',170,10,'i1,j1'],['j4','son','Bả, sơn hoàn thiện',163,16,'i2,i4'],
-['k1','thiet-bi','Đèn, thiết bị vệ sinh',180,5,'j3,j4'],['k2','canh-quan','Sân vườn',180,6,'j4'],['k3','pccc','Phòng cháy, thoát nạn',180,3,'j4'],['l1','chay-thu','Chạy thử hệ thống',186,3,'k1,k3'],
-['l2','nghiem-thu','Rà lỗi, nghiệm thu',189,6,'l1,k2'],['l3','ban-giao','Bàn giao, hoàn công',195,3,'l2']]},
-noithat:{n:'Cải tạo, hoàn thiện nội thất',t:[
-['a1','hop-dong','Hợp đồng, chốt vật liệu',0,7],['a2','khoi-cong','Họp triển khai, đăng ký thi công',7,2,'a1'],['b1','pha-do','Phá dỡ, dọn mặt bằng',9,5,'a2'],['b2','xay','Xây tường mới',14,6,'b1'],
-['c1','dien-am','Ống điện âm',20,5,'b2'],['c2','nuoc-cap','Ống cấp nước, thử áp',20,4,'b2'],['c3','nuoc-thoat','Ống thoát',20,4,'b2'],['c4','dhkk','Ống điều hoà',20,4,'b2'],
-['d1','trat','Trát',25,6,'c1,c2,c3'],['d2','chong-tham','Chống thấm',31,6,'d1'],['d3','can-nen','Cán nền',37,3,'d2'],['e1','op-lat','Ốp lát',40,8,'d3'],['e2','tran','Trần, vách thạch cao',40,8,'d1,c4'],
-['f1','dien-day','Kéo dây, tủ điện',48,4,'e2'],['f2','son','Bả, sơn',52,9,'e2,f1'],['f3','da','Đá bếp',48,4,'e1'],['g1','san-go','Sàn gỗ',61,4,'f2'],['g2','go','Lắp đồ gỗ',61,8,'f2,f3'],
-['h1','thiet-bi','Đèn, thiết bị',69,4,'g2'],['h2','chay-thu','Chạy thử',73,2,'h1'],['h3','nghiem-thu','Rà lỗi, nghiệm thu',75,4,'h2'],['h4','ban-giao','Bàn giao',79,2,'h3']]},
-trong:{n:'Tự lập từ đầu',t:[]}};

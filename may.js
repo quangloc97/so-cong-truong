@@ -30,5 +30,6 @@ window.__may={url:id=>url.get(id)||'',
   const L=j.docs.filter(([k])=>/^projects\/[\w-]+(\/(tasks|notes|checks|specs|days)\/[\w-]+)?$/.test(k));await tx('docs','readwrite',s=>{L.forEach(([k,v])=>s.put(v,k))});return L.find(([k])=>k.split('/').length===2)?.[0].split('/')[1]},
  where:()=>new Promise(ok=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok([+p.coords.latitude.toFixed(6),+p.coords.longitude.toFixed(6)]),()=>ok(null),{enableHighAccuracy:true,timeout:15000,maximumAge:60000}):ok(null))};
 navigator.storage?.persist?.().catch(()=>{});
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.ready.then(r=>setTimeout(()=>r.active?.postMessage('libs'),4000));
+ navigator.serviceWorker.addEventListener('controllerchange',()=>had&&typeof toast==='function'&&toast('Đã có bản mới. Tắt app rồi mở lại để dùng.'))}
 }

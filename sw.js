@@ -1,5 +1,5 @@
 /* Đổi số này mỗi lần cập nhật tệp */
-const V='sct-2.2';
+const V='sct-2.2.1';
 const F=['./','index.html','may.js','bm-1.js','bm-2.js','thu-vien.js','loi.js','ma.js','xuat.js','app.js','manifest.webmanifest','icon-192.png'];
 const LIBS=['pdfmake.min.js','vfs_fonts.js','docx.js']; /* nặng, tải sau khi app đã mở */
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));

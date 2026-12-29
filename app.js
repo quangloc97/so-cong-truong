@@ -29,7 +29,7 @@ const bar3=c=>c.n?`<span class="pg3" title="${c.ok} đạt, ${c.ng} không đạ
 const stat=t=>{const D=today();return(t.pct||0)>=100?['Xong','gr']:end(t)<D?['Trễ '+diff(end(t),D)+' ngày','rd']:t.s<=D?['Đang làm','bl']:['Chưa tới','gy']};
 /* ==== BẮT ĐẦU ==== */
 const typeOpt=v=>[...new Set(TYPES.map(t=>t[2]))].map(g=>`<optgroup label="${g}">${opt(TYPES.filter(t=>t[2]===g),v)}</optgroup>`).join('');
-const secOf=t=>lib(t.lib)?.sec||'Việc khác';
+const secOf=t=>SEC[+baseOf(t).slice(0,2)-1];
 const cmpCode=(a,b)=>String(a.code||'').localeCompare(String(b.code||''),'vi',{numeric:true});
 const projForm=()=>`<form data-f="proj" class="fm"><label>Tên công trình<input name="name" id="pj-name" required placeholder="Nhà anh Minh, Thảo Điền"></label><label>Loại công trình<select name="type" id="pj-type" data-c="ptype">${typeOpt('nha-pho')}</select></label><div class="g2"><label>Ngày bắt đầu<input type="date" name="start" id="pj-start" required value="${today()}"></label><label>Khởi tạo hạng mục<select name="form" id="pj-form" data-c="pform">${opt(FORMS,'moi')}</select></label><label class="nw">Móng<select name="found" id="pj-found">${opt(FOUND,'ep')}</select></label><label class="nw">Số tầng nổi<input type="number" name="floors" id="pj-floors" min="1" max="40" inputmode="numeric" value="3"></label></div><div class="row"><button class="p">Tạo sổ</button><button type="button" data-a="demo">Xem dự án mẫu</button></div>${MAY?'<label class="lk">Mở từ bản sao lưu<input type="file" id="rs-start" accept=".json,application/json" data-c="restore"></label>':''}</form>`;
 const vStart=()=>`<h1>Mở sổ công trình</h1><p class="m ld">Hạng mục, checklist và tiến độ được xếp sẵn. Ra công trường chỉ cần chụp và đánh dấu.</p>${projForm()}`;

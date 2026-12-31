@@ -76,7 +76,7 @@ function lib(i){if(!i)return undefined;if(LIX.has(i))return LIX.get(i);if(COMB.h
 const items=t=>[...(lib(t.lib)?.rows||[]),...['pre','dur','acc','own'].flatMap(p=>(t.extra?.[p]||[]).map(x=>row0(x,'Mục riêng')))];
 const cget=(doc,k)=>S.checks[doc]?.items?.[k]?.s||'';
 const st=(t,r)=>cget('t-'+t.id,r.k);
-function cset(doc,k,s,text){const c=JSON.parse(JSON.stringify(S.checks[doc]||{items:{}}));delete c.id;if(!s||c.items[k]?.s===s){delete c.items[k];c.off={...(c.off||{}),[k]:Date.now()}}else c.items[k]={s,at:S.date===today()?now():S.date+'T12:00',t:text,u:Date.now()};S.checks[doc]=c;safe(put('checks',doc,c));render()}
+function cset(doc,k,s,text,v){const c=JSON.parse(JSON.stringify(S.checks[doc]||{items:{}}));delete c.id;if(!s||c.items[k]?.s===s){delete c.items[k];c.off={...(c.off||{}),[k]:Date.now()}}else c.items[k]={s,at:S.date===today()?now():S.date+'T12:00',t:text,...(v||c.items[k]?.v?{v:v??c.items[k].v}:{}),u:Date.now()};S.checks[doc]=c;safe(put('checks',doc,c));render()}
 function count(t){const L=items(t);let ok=0,ng=0;for(const r of L){const s=st(t,r);if(s==='ok'||s==='na')ok++;else if(s==='ng')ng++}return{n:L.length,ok,ng}}
 const holds=t=>items(t).filter(r=>r.hold&&!['ok','na'].includes(st(t,r)));
 const active=D=>S.tasks.filter(t=>t.s<=D&&(end(t)>=D||((t.pct||0)<100&&D<=today())));
@@ -166,8 +166,9 @@ function blocks(D){const p=P(),y=S.days[D]||{},b=[],A=active(D),N=S.notes.filter
  b.push({kv:[['Công trình',p.name],['Loại công trình',typeName(p.type)],['Địa chỉ',p.addr],['Chủ đầu tư',p.own],['Nhà thầu',p.con],['Thiết kế',p.des],['Giám sát',p.sup],['Người lập',p.by],['Ngày thi công thứ',D>=p.start?diff(p.start,D)+1:'']].filter(x=>x[1])});
  b.push({h:'Điều kiện thi công'},{kv:DF.slice(0,4).map(([k,l])=>[l,y[k]||'Chưa ghi'])});
  b.push({h:'Công việc trong ngày'},{ul:A.length?A.map(t=>`${tn(t)}: ${t.pct||0}%${end(t)<D&&(t.pct||0)<100?`, trễ ${diff(end(t),D)} ngày`:`, kế hoạch xong ${dm(end(t))}`}`):['Không có công tác theo tiến độ']});
- const ck=[];Object.entries(S.checks).forEach(([doc,c])=>Object.values(c.items||{}).forEach(i=>{if(i.at?.startsWith(D)&&i.s!=='na'){const t=T(doc.replace(/^[td]-/,'').replace(/-\d{4}-\d\d-\d\d$/,''));ck.push({s:i.s,t:(t?tn(t)+': ':'')+i.t})}}));
+ const ck=[];Object.entries(S.checks).forEach(([doc,c])=>Object.values(c.items||{}).forEach(i=>{if(i.at?.startsWith(D)&&i.s!=='na'){const t=T(doc.replace(/^[td]-/,'').replace(/-\d{4}-\d\d-\d\d$/,''));ck.push({s:i.s,t:(t?tn(t)+': ':'')+i.t+(i.v?', đo được: '+i.v:''),id:t?.id})}}));
  if(ck.length){const ng=ck.filter(x=>x.s==='ng');b.push({h:'Kết quả kiểm tra'},{p:`${ck.length} mục đã kiểm tra, ${ck.length-ng.length} đạt, ${ng.length} không đạt.`});if(ng.length)b.push({ul:ng.map(x=>'Không đạt. '+x.t)});const ok=ck.filter(x=>x.s==='ok');if(ok.length)b.push({ul:ok.map(x=>'Đạt. '+x.t)})}
+ const vd=[...new Set([...ck.map(x=>x.id),...A.map(t=>t.id)])].map(T).filter(t=>t&&(items(t).length||dgRows(t.lib).length)).map(t=>[t,verdict(t)]).filter(x=>x[1].s!=='Chưa đánh giá');if(vd.length)b.push({h:'Đánh giá chất lượng'},{kv:vd.map(([t,v])=>[v.s,tn(t)+'. '+v.w])});
  if(N.length)b.push({h:'Hình ảnh và ghi nhận'},...N.map((n,i)=>({note:{i:i+1,ph:n.photos||[],cap:[n.at.slice(11,16)+' '+dmy(n.at),n.zone||ALL,BM[n.bm],tn(T(n.task)),n.gps?.join(', ')].filter(Boolean).join(' · '),title:n.title||'',kv:[['Phân loại',KIND[n.kind]],['Tình trạng',n.state],['Đánh giá',n.assess],['Đề xuất xử lý',n.fix],['Việc cần làm',[n.todo,n.who&&'phụ trách: '+n.who,n.due&&'hạn '+dmy(n.due),n.done&&'đã xong'].filter(Boolean).join(', ')]].filter(x=>x[1])}})));
  const op=S.notes.filter(n=>isOpen(n)&&n.at.slice(0,10)<D);if(op.length)b.push({h:'Việc tồn từ những ngày trước'},{ul:op.map(n=>`${n.todo||n.title||n.state}${n.who?', '+n.who:''}${n.due?`, ${n.due<D?'quá hạn':'hạn'} ${dm(n.due)}`:''}`)});
  const cf=conflicts();if(cf.length&&D===today())b.push({h:'Thông tin chưa thống nhất'},{ul:cf.map(c=>`${c.t}: ${c.A[0]} và ${c.B[0]}`)});

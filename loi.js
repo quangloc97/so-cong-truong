@@ -59,7 +59,7 @@ const REV={bm3:'coc',bm15:'dao-dat',bm16:'mong',bm19:'nen',bm45:'cop-pha',bm46:'
 const KCS='bm42+bm43+bm44+bm45+bm46+bm47',SAME={bm26:KCS,bm41:KCS,bm30:'bm45+bm46+bm47',bm32:'bm45+bm46+bm47',bm29:'bm6+bm7+bm8+bm9+bm10+bm11+bm12+bm13'};
 const NEWSTD=[[/3118/,'TCVN 3118:2022'],[/3106/,'TCVN 3106:2022'],[/QCVN 06/,'QCVN 06:2022 và Sửa đổi 1:2023'],[/4085/,'TCVN 4085:2025'],[/46\/2015/,'Nghị định 207/2026'],[/5574:2012/,'TCVN 5574:2018']];
 const SEC=['Chuẩn bị','Cọc','Móng và tầng hầm','Phần thân thô','Cơ điện','Hoàn thiện','Kết thúc','Việc khác'];
-const SECOF={'phap-ly':0,'hop-dong':0,'khoi-cong':0,'mat-bang':0,'pha-do':0,'dinh-vi':0,'ngam-nuoc':2,'thao-cop-pha':3,'thep-kc':3,'dien-am':4,'nuoc-cap':4,'nuoc-thoat':4,dhkk:4,'dien-day':4,'dien-nhe':4,'thiet-bi':4,pccc:4,go:5,'canh-quan':5,'chay-thu':6,'nghiem-thu':6,'ban-giao':6,'bao-hanh':6};
+const SECOF={'phap-ly':0,'hop-dong':0,'khoi-cong':0,'mat-bang':0,'pha-do':0,'dinh-vi':0,'ngam-nuoc':2,'thao-cop-pha':3,'thep-kc':3,'dien-am':4,'nuoc-cap':4,'nuoc-thoat':4,dhkk:4,'dien-day':4,'dien-nhe':4,'thiet-bi':4,pccc:4,go:5,'canh-quan':5,'chay-thu':6,'nghiem-thu':6,'ban-giao':6,'bao-hanh':6,'ke-hoach-cl':0,'duyet-vat-lieu':0,'thi-nghiem':0,'thay-doi':0,'xu-ly-loi':0,'su-co':0,'gian-giao':3,'be-tong-tran':3,'chong-set':4,'thang-may':4,'chong-tham-mai':5,'khe-keo':5};
 const G0={pre:'Trước khi làm',dur:'Trong khi làm',acc:'Nghiệm thu'};
 const row0=(x,g)=>{const p=part(x);return{k:p.k,g,t:p.t,how:'',c:p.c,std:'',hold:p.hold}};
 const LIB=[];
@@ -116,7 +116,7 @@ function conflicts(){const o=[],ack=P()?.ack||{},live=S.specs.filter(s=>s.st!=='
  live.forEach((a,i)=>live.slice(i+1).forEach(b=>{if(a.at!==b.at||!zo(a.zone,b.zone))return;const x=tok(a.el),y=tok(b.el);if(!sub(x,y)&&!sub(y,x))return;if(norm(a.at,a.val)===norm(b.at,b.val))return;
   const ex=(a.zone||ALL)!==(b.zone||ALL)||x.length!==y.length;
   o.push({k:'s'+[a.id,b.id].sort().join('-'),ty:'spec',a,b,t:`${a.el}: ${AT[a.at].toLowerCase()} ghi hai giá trị`,A:[a.val,srcOf(a)],B:[b.val,srcOf(b)],why:ex?'Hai quyết định khác phạm vi. Có thể một bên là ngoại lệ, cần ghi rõ.':'Cùng hạng mục, cùng khu vực, cả hai đang có hiệu lực.'})}));
- S.notes.forEach(n=>{const txt=noteText(n);if(!txt)return;const w=tok(txt+' '+(T(n.task)?.n||'')+' '+(lib(n.lib)?.n||''));const fs=facts(txt);
+ S.notes.forEach(n=>{const txt=noteText(n.def?{...n,assess:"",fix:""}:n);if(!txt)return;const w=tok(txt+' '+(T(n.task)?.n||'')+' '+(lib(n.lib)?.n||''));const fs=facts(txt);
   live.forEach(s=>{if(!zo(n.zone,s.zone)||!sub(tok(s.el),w))return;const same=fs.filter(x=>x.at===s.at);if(!same.length||same.some(x=>norm(x.at,x.v)===norm(s.at,s.val)))return;
    o.push({k:'n'+n.id+'-'+s.id+'-'+hash(norm(s.at,same[0].v)+norm(s.at,s.val)),ty:'note',n,s,t:`${s.el}: hiện trường khác quyết định`,A:[s.val,'Sổ quyết định. '+srcOf(s)],B:[same[0].v,`Ghi chú ${dm(n.at)}, ${n.zone||ALL}`],why:'Thông số trong ghi chú công trường không khớp quyết định đang có hiệu lực.'})})});
  S.tasks.forEach(t=>(t.pred||[]).map(T).filter(Boolean).forEach(p=>{const g=diff(end(p),t.s);

@@ -1,10 +1,10 @@
 /* Mã mục và loại công trình.
    Mã gồm ba cấp: nhóm . công việc . lần làm. Ví dụ 04.05.2 là nhóm 04 Phần thân thô, công việc 05, lần làm thứ hai.
    Cách chia theo khung TCVN 14176-2:2024 (ISO 12006-2). Mã nhóm định mức lấy theo Thông tư 38/2026/TT-BXD, chỉ để tra, chưa phải mã chi tiết. */
-const ORDER=['phap-ly hop-dong khoi-cong mat-bang pha-do dinh-vi','bm1 bm2 bm3 bm4 bm5 bm6 bm7 bm8 bm9 bm10 bm11 bm12 bm13 bm14',
+const ORDER=['phap-ly hop-dong khoi-cong mat-bang pha-do dinh-vi ke-hoach-cl duyet-vat-lieu thi-nghiem thay-doi xu-ly-loi su-co','bm1 bm2 bm3 bm4 bm5 bm6 bm7 bm8 bm9 bm10 bm11 bm12 bm13 bm14',
 'bm15 bm16 bm17 bm18 ngam-nuoc bm19 bm20 bm21 bm22 bm23 bm24 bm25 bm26 bm27 bm28 bm29 bm30 bm31 bm32 bm33 bm34 bm35 bm36 bm37 bm38 bm39 bm40 bm41',
-'bm42 bm43 bm44 bm45 bm46 bm47 thao-cop-pha thep-kc','dien-am nuoc-cap nuoc-thoat dhkk dien-day dien-nhe thiet-bi pccc',
-'bm48 bm49 bm50 bm51 bm52 bm53 bm54 bm55 bm56 bm57 bm58 bm59 bm60 bm61 bm62 bm63 bm64 bm65 bm66 go canh-quan','chay-thu nghiem-thu ban-giao bao-hanh'].map(x=>x.split(' '));
+'bm42 bm43 bm44 bm45 bm46 bm47 thao-cop-pha thep-kc gian-giao be-tong-tran','dien-am nuoc-cap nuoc-thoat dhkk dien-day dien-nhe thiet-bi pccc chong-set thang-may',
+'bm48 bm49 bm50 bm51 bm52 bm53 bm54 bm55 bm56 bm57 bm58 bm59 bm60 bm61 bm62 bm63 bm64 bm65 bm66 go canh-quan chong-tham-mai khe-keo','chay-thu nghiem-thu ban-giao bao-hanh'].map(x=>x.split(' '));
 const DM={'pha-do':'AA.20000, AA.30000',bm1:'AG',bm3:'AC.25000, AC.26000',bm4:'AA.22400',bm5:'AA.22400',bm6:'AC.30000',bm7:'AC.30000',bm8:'AF.67000',bm9:'AC.32000',bm10:'AF.67000',bm12:'AF.25000, AF.35000',bm13:'AC.22000',bm14:'AB.13000',
 bm15:'AB.11000, AB.20000',bm16:'AF.61100',bm17:'AF.81000, AF.82000',bm18:'AF.11000, AF.33000','ngam-nuoc':'AF.16000, BB.92000',bm19:'AB.13000',bm20:'AC.35000',bm21:'AC.35000',bm22:'AF.67000',bm23:'AF.67000',bm24:'AF.35000',bm25:'AB.20000',bm26:'AF',bm27:'AC.35000',bm29:'AC.30000',bm30:'AF',bm31:'AB.20000',bm32:'AF',bm33:'AF.33000',bm34:'AC.22000, AC.23000',bm35:'AB.20000',bm36:'AF.11000',bm37:'AF.60000',bm38:'AF.80000',bm39:'AF.30000',bm41:'AF',
 bm42:'AF.61400',bm43:'AF.83400',bm44:'AF.12200',bm45:'AF.83100',bm46:'AF.61500, AF.61700',bm47:'AF.22300','thao-cop-pha':'AF.80000','thep-kc':'AI.11000, AI.60000',

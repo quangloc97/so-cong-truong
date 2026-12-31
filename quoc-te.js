@@ -31,9 +31,9 @@ nfpa72:['NFPA 72:2025','báo cháy: lắp đặt, thử, bảo trì','https://we
 iso9001:['ISO 9001:2026','hệ thống quản lý chất lượng, bản mới thay bản 2015','https://www.iso.org/quality-management/iso-9001-2026'],
 iso45001:['ISO 45001:2018','hệ thống quản lý an toàn lao động, đang soát xét','https://www.iso.org/standard/63787.html']};
 const NN={};{const g=(k,l)=>l.split(' ').forEach(i=>(NN[i]=NN[i]||[]).push(...k.split(' ')));
-g('iso4463','dinh-vi bm6 bm28');g('iso9001','hop-dong khoi-cong nghiem-thu ban-giao');g('iso45001','khoi-cong mat-bang pha-do');
+g('iso4463','dinh-vi bm6 bm28');g('iso9001','ke-hoach-cl duyet-vat-lieu thi-nghiem thay-doi xu-ly-loi hop-dong khoi-cong nghiem-thu ban-giao');g('iso45001','gian-giao su-co khoi-cong mat-bang pha-do');
 g('en12699','bm1 bm2 bm3 bm4 bm5');g('en1536','bm6 bm7 bm8 bm9 bm10 bm11 bm12 bm13 bm14 bm20 bm21 bm22 bm23 bm24 bm28 bm29');g('en1538','bm27 bm36 bm37 bm38 bm39 bm40');
-g('iso22966 en13670 aci301 aci117','bm16 bm17 bm18 bm26 bm30 bm32 bm33 bm41 bm42 bm43 bm44 bm45 bm46 bm47 thao-cop-pha');g('aci318','bm16 bm42 bm46');g('bs8102','bm30 bm32 bm33');
+g('iso22966 en13670 aci301 aci117','bm16 bm17 bm18 bm26 bm30 bm32 bm33 bm41 bm42 bm43 bm44 bm45 bm46 bm47 thao-cop-pha');g('iso22966 en13670 aci301 aci117','be-tong-tran');g('d5957','chong-tham-mai');g('aci318','bm16 bm42 bm46');g('bs8102','bm30 bm32 bm33');
 g('en1090','thep-kc');g('en1996','bm48 bm49');g('en13914a en13914b','bm50');g('d5957','bm51');g('bs5385a','bm53');g('bs5385c','bm54 bm55');g('bs6150','bm57 bm58');g('c840','bm59');g('e1105','bm63');g('nfpa80','bm65');
 g('iec60364','dien-am dien-day thiet-bi chay-thu');g('en806','nuoc-cap');g('en12056','nuoc-thoat');g('en12599','dhkk chay-thu');g('nfpa13 nfpa72','pccc')}
 const nnOf=lib=>[...new Set(String(lib||'').split('+').flatMap(i=>(MAP[i]||i).split('+')).flatMap(i=>NN[i]||[]))];

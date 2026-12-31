@@ -25,18 +25,17 @@ window.claude={use:async n=>{await ready;return{db,assets,downloads}[n]||null}};
 /* thư mục riêng của từng dự án: trình duyệt cho giữ lại quyền trỏ tới thư mục đã chọn */
 const dk=pid=>'thu-muc/'+pid;
 const dir={ok:typeof showDirectoryPicker==='function',name:pid=>m.get(dk(pid))?.name||'',async forget(pid){m.delete(dk(pid));await tx('docs','readwrite',s=>s.delete(dk(pid)))},
- async write(pid,file,text,pick){let h=!pick&&m.get(dk(pid));if(!h){h=await showDirectoryPicker({id:'so-cong-truong',mode:'readwrite'});await tx('docs','readwrite',s=>s.put(h,dk(pid)));m.set(dk(pid),h)}
+ async write(pid,file,text,pick,check){let h=!pick&&m.get(dk(pid));if(!h){h=await showDirectoryPicker({id:'so-cong-truong',mode:'readwrite'});await tx('docs','readwrite',s=>s.put(h,dk(pid)));m.set(dk(pid),h)}
   if(h.queryPermission&&await h.queryPermission({mode:'readwrite'})!=='granted'&&await h.requestPermission({mode:'readwrite'})!=='granted')throw{code:'denied'};
   /* không ghi đè file cùng tên của dự án khác */
-  let old=null;try{old=await(await(await h.getFileHandle(file)).getFile()).text()}catch(e){if(e.name!=='NotFoundError')throw e}
-  if(old!==null&&!old.includes('ma_du_an: '+pid))file=file.replace(/\.md$/,'-'+pid+'.md');
+  let old=null,mt=0;const look=async()=>{old=null;try{const f=await(await h.getFileHandle(file)).getFile();old=await f.text();mt=f.lastModified}catch(e){if(e.name!=='NotFoundError')throw e}};await look();
+  if(old!==null&&!old.includes('ma_du_an: '+pid)){file=file.replace(/\.md$/,'-'+pid+'.md');await look()}
+  if(old!==null&&check?.(old,mt))return{newer:old,mtime:mt,file,dir:h.name};
   const w=await(await h.getFileHandle(file,{create:true})).createWritable();await w.write(text);await w.close();return{file,dir:h.name}}};
 window.__may={dir,touch,url:id=>url.get(id)||'',
  async backup(pid,name){const ds=[...m].filter(([k])=>k==='projects/'+pid||k.startsWith('projects/'+pid+'/')),ids=new Set();JSON.stringify(ds,(k,v)=>{if(k==='photos'&&Array.isArray(v))v.forEach(p=>p.id&&ids.add(p.id));return v});
   const out=['{"loai":"so-cong-truong","ban":1,"docs":',JSON.stringify(ds),',"anh":['];let first=true;for(const i of ids){const r=await tx('blobs','readonly',s=>s.get(i));if(!r)continue;const s=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(new Blob([r.buf],{type:r.type}))});out.push(first?'':',',JSON.stringify([i,s]));first=false}out.push(']}');return downloads.save({filename:name,data:new Blob(out)})},
- async restore(file){const j=JSON.parse(await file.text());if(j.loai!=='so-cong-truong'||!Array.isArray(j.docs))throw 0;
-  for(const[i,s]of j.anh||[]){const m2=/^data:(image\/[a-z.+-]+);base64,(.+)$/.exec(s);if(m2&&!url.has(i))await addBlob(i,Uint8Array.from(atob(m2[2]),c=>c.charCodeAt(0)).buffer,m2[1])}
-  const L=j.docs.filter(([k])=>/^projects\/[\w-]+(\/(tasks|notes|checks|specs|days)\/[\w-]+)?$/.test(k));await tx('docs','readwrite',s=>{L.forEach(([k,v])=>s.put(v,k))});return L.find(([k])=>k.split('/').length===2)?.[0].split('/')[1]},
+ async photos(L){for(const[i,s]of L){const m2=/^data:(image\/[a-z.+-]+);base64,(.+)$/.exec(s);if(m2&&/^[\w-]+$/.test(i)&&!url.has(i))await addBlob(i,Uint8Array.from(atob(m2[2]),c=>c.charCodeAt(0)).buffer,m2[1])}},
  where:()=>new Promise(ok=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok([+p.coords.latitude.toFixed(6),+p.coords.longitude.toFixed(6)]),()=>ok(null),{enableHighAccuracy:true,timeout:15000,maximumAge:60000}):ok(null))};
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.ready.then(r=>setTimeout(()=>r.active?.postMessage('libs'),4000));

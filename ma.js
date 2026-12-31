@@ -24,7 +24,7 @@ const codeMem=new Map();
 /* dự án cũ chưa có mã: gán một lần rồi lưu lại */
 function numberAll(){const nw=[],seen=new Set();for(const t of S.tasks){const k=S.pid+'/'+t.id;if(!codeOk(t)&&codeMem.has(k)){t.code=codeMem.get(k);if(codeOk(t)){seen.add(t.code);continue}}if(codeOk(t)&&!seen.has(t.code)){seen.add(t.code);codeMem.set(k,t.code);continue}
   nw.push(t)}
- nw.forEach(t=>{t.code='';setCode(t,S.tasks);codeMem.set(S.pid+'/'+t.id,t.code);const{id:i,...d}=t;safe(put('tasks',i,d))})}
+ nw.forEach(t=>{t.code='';setCode(t,S.tasks);codeMem.set(S.pid+'/'+t.id,t.code);const{id:i,...d}=t;safe(write('projects/'+S.pid+'/tasks/'+i,d,true))})}
 function renumber(L){const c={};return L.map(t=>{const b=baseOf(t);return[t,b+'.'+(c[b]=(c[b]||0)+1)]}).filter(([t,k])=>t.code!==k)}
 const cd=t=>t?.code?`<span class="cd">${E(t.code)}</span>`:'';
 const tn=t=>t?(t.code?t.code+' ':'')+t.n:'';

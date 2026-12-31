@@ -20,7 +20,7 @@ const hash=s=>{let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return h
 const part=t=>{const hold=t[0]==='!',[a,b]=t.replace(/^!/,'').split('|').map(x=>x.trim());return{t:a,c:b||'',hold,k:hash(a)}};
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem('sct.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('sct.'+k,JSON.stringify(v))}catch{}}};
 const VIEWS=['hom-nay','hang-muc','tien-do','nhat-ky','thong-nhat','bao-cao'];
-const S={ready:false,mem:false,projects:[],pid:LS.get('pid'),tasks:[],notes:[],checks:{},specs:[],days:{},view:'hom-nay',date:today(),ppd:LS.get('ppd',9),open:{},f:{q:'',bm:'',st:''},hq:'',tab:'da',out:[],busy:{},peek:null};
+const S={ready:false,mem:false,projects:[],pid:LS.get('pid'),tasks:[],notes:[],checks:{},specs:[],days:{},view:'hom-nay',date:today(),ppd:LS.get('ppd',9),open:{},f:{q:'',bm:'',st:''},hq:'',tab:'da',out:[],busy:{},peek:null,multi:false,sel:new Set};
 const MAY=window.__may||null;
 let db=null,assets=null,downloads=null,sample=null,sampleImg=false,dict=null,subs=[],draft=null;
 const P=()=>S.projects.find(p=>p.id===S.pid);
@@ -32,10 +32,10 @@ const memDb=(()=>{const m=new Map(),ls=new Set();const snap=(k,v)=>({id:k.split(
  const fire=k=>ls.forEach(l=>k.startsWith(l.c+'/')&&l.f(col(l.c)));
  return{collection:c=>({onSnapshot(f){const l={c,f};ls.add(l);f(col(c));return()=>ls.delete(l)}}),doc:k=>({async set(v){m.set(k,JSON.parse(JSON.stringify(v)));fire(k)},async delete(){m.delete(k);fire(k)}})}})();
 const chain={};
-function write(path,data){const run=async()=>{for(let i=0;;i++)try{const r=db.doc(path);await(data===null?r.delete():r.set(JSON.parse(JSON.stringify(data))));return}catch(e){if(i<4&&(e?.code==='unavailable'||e?.code==='resource_exhausted')){await new Promise(r=>setTimeout(r,500*2**i+Math.random()*300));continue}throw e}};
+function write(path,data,keep){if(data&&!keep&&path.startsWith('projects/'))data={...data,u:Date.now()};const run=async()=>{for(let i=0;;i++)try{const r=db.doc(path);await(data===null?r.delete():r.set(JSON.parse(JSON.stringify(data))));return}catch(e){if(i<4&&(e?.code==='unavailable'||e?.code==='resource_exhausted')){await new Promise(r=>setTimeout(r,500*2**i+Math.random()*300));continue}throw e}};
  const p=(chain[path]||Promise.resolve()).catch(()=>{}).then(run);chain[path]=p;return p}
 const say={quota_exceeded:'Bộ nhớ của sổ đã đầy. Xoá bớt dữ liệu cũ rồi lưu lại.',invalid_argument:'Không lưu được: tài khoản này chỉ có quyền xem.',unavailable:'Chưa lưu được vì mất kết nối. Thử lại khi có mạng.'};
-const put=(sub,i,data)=>write('projects/'+S.pid+'/'+sub+'/'+i,data).catch(e=>{toast(say[e?.code]||'Chưa lưu được. Thử lại sau ít phút.');throw e});
+const put=(sub,i,data)=>{if(data===null){const p=P();if(p){p.del={...(p.del||{}),[sub+'/'+i]:Date.now()};const{id:k,...d}=p;safe(write('projects/'+k,d,true))}}return write('projects/'+S.pid+'/'+sub+'/'+i,data).catch(e=>{toast(say[e?.code]||'Chưa lưu được. Thử lại sau ít phút.');throw e})};
 const putP=p=>{const{id:i,...d}=p;return write('projects/'+i,d).catch(e=>{toast(say[e?.code]||'Chưa lưu được dự án.');throw e})};
 const safe=pr=>pr.catch(()=>{});
 /* ---- hàng chờ ngoại tuyến: ảnh và ghi chú nằm trong máy tới khi gửi được ---- */
@@ -76,7 +76,7 @@ function lib(i){if(!i)return undefined;if(LIX.has(i))return LIX.get(i);if(COMB.h
 const items=t=>[...(lib(t.lib)?.rows||[]),...['pre','dur','acc','own'].flatMap(p=>(t.extra?.[p]||[]).map(x=>row0(x,'Mục riêng')))];
 const cget=(doc,k)=>S.checks[doc]?.items?.[k]?.s||'';
 const st=(t,r)=>cget('t-'+t.id,r.k);
-function cset(doc,k,s,text){const c=JSON.parse(JSON.stringify(S.checks[doc]||{items:{}}));delete c.id;if(!s||c.items[k]?.s===s)delete c.items[k];else c.items[k]={s,at:S.date===today()?now():S.date+'T12:00',t:text};S.checks[doc]=c;safe(put('checks',doc,c));render()}
+function cset(doc,k,s,text){const c=JSON.parse(JSON.stringify(S.checks[doc]||{items:{}}));delete c.id;if(!s||c.items[k]?.s===s){delete c.items[k];c.off={...(c.off||{}),[k]:Date.now()}}else c.items[k]={s,at:S.date===today()?now():S.date+'T12:00',t:text,u:Date.now()};S.checks[doc]=c;safe(put('checks',doc,c));render()}
 function count(t){const L=items(t);let ok=0,ng=0;for(const r of L){const s=st(t,r);if(s==='ok'||s==='na')ok++;else if(s==='ng')ng++}return{n:L.length,ok,ng}}
 const holds=t=>items(t).filter(r=>r.hold&&!['ok','na'].includes(st(t,r)));
 const active=D=>S.tasks.filter(t=>t.s<=D&&(end(t)>=D||((t.pct||0)<100&&D<=today())));
@@ -133,7 +133,8 @@ const ART={thep:'<rect width="400" height="300" fill="#b9b4a8"/><g stroke="#5b3a
  san:'<rect width="400" height="300" fill="#8e9aa0"/><rect width="400" height="62" fill="#a9a79f"/><rect y="62" width="400" height="16" fill="#b27a3f"/><g fill="#c8201a">'+[...Array(8)].map((_,i)=>`<rect x="${22+i*50}" y="78" width="9" height="200"/>`).join('')+'</g><rect y="272" width="400" height="28" fill="#77756e"/>'};
 const art=k=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 400 300">${ART[k]||''}<text x="10" y="20" font-size="13" font-family="Arial" fill="#121212">Hình minh hoạ</text></svg>`);
 const locals=new Map();
-const purl=p=>p.art?art(p.art):p.id?(MAY?MAY.url(p.id):'/_blob/'+encodeURIComponent(p.id)):p.blob?(locals.get(p.blob)||(locals.set(p.blob,URL.createObjectURL(p.blob)),locals.get(p.blob))):'';
+const NOPIC='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 400 300"><rect width="400" height="300" fill="#e9e8e5"/><text x="200" y="155" text-anchor="middle" font-size="16" font-family="Arial" fill="#72706b">Ảnh đang ở máy khác</text></svg>');
+const purl=p=>p.art?art(p.art):p.id?(MAY?MAY.url(p.id)||NOPIC:'/_blob/'+encodeURIComponent(p.id)):p.blob?(locals.get(p.blob)||(locals.set(p.blob,URL.createObjectURL(p.blob)),locals.get(p.blob))):'';
 async function shrink(file){let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch{bmp=await new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>no({code:'img'});i.src=URL.createObjectURL(file)})}
  const W=bmp.width,H=bmp.height,k=Math.min(1,1800/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));return{blob,w:c.width,h:c.height}}
@@ -151,6 +152,12 @@ const gx=()=>{const a=add([P().start,...S.tasks.map(t=>t.s)].sort()[0],-3),b=add
 async function shift(t,s,d){const before=[],mv=(x,o)=>{before.push({...x});Object.assign(x,o)};const old=diff(t.s,s);mv(t,{s,d:d||t.d});let n=0,go=[t],guard=0;
  while(go.length&&guard++<2000){const p=go.shift();S.tasks.filter(x=>(x.pred||[]).includes(p.id)).forEach(x=>{const lag=x.lib==='thao-cop-pha'?(x.lag||14):1,min=add(end(p),lag);if(x.s<min){if(!before.some(b=>b.id===x.id)){before.push({...x});n++}x.s=min;go.push(x)}})}
  sortT();render();await Promise.all(before.map(b=>safe(saveT(T(b.id)))));toast(`Đã dời ${t.n.toLowerCase()} ${old?Math.abs(old)+' ngày':''}${n?`, kéo theo ${n} công tác`:''}.`,()=>{before.forEach(b=>{const x=T(b.id);if(x){Object.assign(x,b);safe(saveT(x))}});sortT();render()})}
+/* dời nhiều hạng mục cùng lúc: nhóm đã chọn giữ nguyên khoảng cách, hạng mục làm sau ngoài nhóm bị chồng thì lùi theo */
+async function shiftMany(ids,n){const G=S.tasks.filter(t=>ids.has(t.id));if(!G.length||!n)return;const before=G.map(t=>({...t}));G.forEach(t=>t.s=add(t.s,n));let k=0,go=[...G],guard=0;
+ while(go.length&&guard++<5000){const p=go.shift();S.tasks.filter(x=>!ids.has(x.id)&&(x.pred||[]).includes(p.id)).forEach(x=>{const lag=x.lib==='thao-cop-pha'?(x.lag||14):1,min=add(end(p),lag);if(x.s<min){if(!before.some(b=>b.id===x.id)){before.push({...x});k++}x.s=min;go.push(x)}})}
+ const ov=G.filter(t=>(t.pred||[]).some(i=>{const p=T(i);return p&&!ids.has(i)&&t.s<=end(p)})).length;sortT();render();/* chép dữ liệu ra hết rồi mới ghi, vì mỗi lần ghi xong danh sách được nạp lại */
+ await Promise.all(before.map(b=>safe(saveT(T(b.id)))));
+ toast(`Đã dời ${G.length} hạng mục ${n>0?'lùi':'sớm'} ${Math.abs(n)} ngày${k?`, kéo theo ${k} hạng mục làm sau`:''}.${ov?` ${ov} hạng mục đang chồng ngày với việc trước đó.`:''}`,()=>{before.forEach(b=>{const x=T(b.id);if(x){Object.assign(x,b);safe(saveT(x))}});sortT();render()})}
 const saveT=t=>{setCode(t,S.tasks);codeMem.set(S.pid+'/'+t.id,t.code);const{id:i,...d}=t;return put('tasks',i,d)};
 const sortT=()=>S.tasks.sort((a,b)=>a.s.localeCompare(b.s)||(a.o||0)-(b.o||0));
 /* ==== BÁO CÁO: một danh sách khối, dựng ra màn hình, PDF và Word ==== */
@@ -213,7 +220,7 @@ async function demo(){const td=today(),x0=xep(planOf(MAU),td).find(t=>t.id==='t2
  [['Thép sàn','a','a150','Tầng 3','Bản vẽ kết cấu',40],['Bê tông sàn','mac','B25 (M350)',ALL,'Bản vẽ kết cấu',40],['Bê tông sàn','mac','M300','Tầng 3','Phiếu đặt bê tông',2],['Ống thoát','doc','2%',ALL,'Bản vẽ nước',40],['Gạch WC','kt','300x600 mm',ALL,'Bảng vật liệu',30],['Gạch WC','kt','60x60 cm',ALL,'Biên bản họp',6],['Tường mặt tiền','mau','RAL 9010',ALL,'Bảng vật liệu',30]].forEach(([el,at,val,zone,src,dd],i)=>W.push([`specs/s${i}`,{el,at,val,zone,src,by:'',date:add(td,-dd),st:''}]));
  W.push([`days/${add(td,-1)}`,{wx:'Nắng',people:'Thợ thép 6\nThợ cốp pha 4\nPhụ hồ 2',equip:'Máy cắt thép, máy uốn'}],[`days/${td}`,{wx:'Nhiều mây'}]);
  for(let i=0;i<W.length;i+=6)await Promise.all(W.slice(i,i+6).map(([k,v])=>write(`projects/${pid}/${k}`,v)));S.date=td;toast('Dự án mẫu đã sẵn sàng. Xoá được trong Thiết lập.');render()}catch(e){toast(say[e?.code]||'Chưa tạo được dự án mẫu.')}}
-function sub1(){subs.forEach(u=>u());subs=[];Object.assign(S,{tasks:[],notes:[],checks:{},specs:[],days:{}});if(!S.pid)return;const pid=S.pid,on=(c,fn)=>subs.push(db.collection('projects/'+pid+'/'+c).onSnapshot(q=>{if(S.pid!==pid)return;fn(q.docs.map(d=>({...d.data(),id:d.id})));render()},e=>toast(e?.code==='revoked'?'Sổ mất kết nối. Tải lại trang để tiếp tục.':'Không đọc được một phần dữ liệu.')));
+function sub1(){S.multi=false;S.sel.clear();subs.forEach(u=>u());subs=[];Object.assign(S,{tasks:[],notes:[],checks:{},specs:[],days:{}});if(!S.pid)return;const pid=S.pid,on=(c,fn)=>subs.push(db.collection('projects/'+pid+'/'+c).onSnapshot(q=>{if(S.pid!==pid)return;fn(q.docs.map(d=>({...d.data(),id:d.id})));render()},e=>toast(e?.code==='revoked'?'Sổ mất kết nối. Tải lại trang để tiếp tục.':'Không đọc được một phần dữ liệu.')));
  on('tasks',L=>{S.tasks=L.filter(t=>t.s&&t.d);sortT();numberAll()});on('notes',L=>S.notes=L.filter(n=>n.at).map(n=>memPh[n.id]?{...n,photos:memPh[n.id]}:n));on('checks',L=>S.checks=Object.fromEntries(L.map(d=>[d.id,d])));on('specs',L=>S.specs=L);on('days',L=>S.days=Object.fromEntries(L.map(d=>[d.id,d])))}
 function boot(d){db=d;let first=true;const tm=setTimeout(()=>{if(first)$('#main').innerHTML='<p class="empty">Chưa đọc được dữ liệu. Kiểm tra mạng, sổ sẽ tự mở khi có kết nối.</p>'},10000);
  db.collection('projects').onSnapshot(q=>{S.projects=q.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>(b.created||'').localeCompare(a.created||''));if(first&&(S.projects.length||!q.metadata?.fromCache)){first=false;clearTimeout(tm);S.ready=true;if(!P())S.pid=S.projects[0]?.id;sub1()}else if(!first&&!P()&&S.projects.length){S.pid=S.projects[0].id;sub1()}render()},()=>{clearTimeout(tm);first=false;$('#main').innerHTML='<p>Không mở được sổ. Tải lại trang để thử lần nữa.</p>'})}
